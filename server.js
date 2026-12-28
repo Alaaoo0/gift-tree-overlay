@@ -1,21 +1,28 @@
-// server.js
+// server.js (ESM)
 // Connects to a TikTok LIVE broadcast, listens for gift events, and
 // broadcasts decoration triggers to the overlay page (public/index.html)
 // over Socket.IO so it can be used as an OBS/streaming-software browser source.
+//
+// NOTE: tiktok-live-connector v2+ is ESM-only (no require()), so this
+// whole file uses import/export -- see "type": "module" in package.json.
 
-require('dotenv').config();
-const path = require('path');
-const fs = require('fs');
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+import 'dotenv/config';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import { WebcastPushConnection } from 'tiktok-live-connector';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = process.env.PORT || 3000;
 const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME;
 
 if (!TIKTOK_USERNAME) {
-  console.error('[config] Missing TIKTOK_USERNAME. Copy .env.example to .env and set it.');
+  console.error("[config] Missing TIKTOK_USERNAME. Copy .env.example to .env and set it (or set it in your host's environment variables).");
   process.exit(1);
 }
 
@@ -65,6 +72,9 @@ function broadcastStatus() {
 }
 
 function startTikTokConnection() {
+  // WebcastPushConnection is the legacy-compat class tiktok-live-connector
+  // v2 keeps around specifically so v1-style code (this file) keeps working
+  // with v1-style event names and payload shapes.
   const connection = new WebcastPushConnection(TIKTOK_USERNAME, {
     enableExtendedGiftInfo: true,
   });
@@ -92,7 +102,7 @@ function startTikTokConnection() {
   // like someone sending Rose x10 as one burst instead of 10 separate events)
   connection.on('gift', (data) => {
     if (data.giftType === 1 && !data.repeatEnd) {
-      // streakable gift still being combo'd — wait for repeatEnd
+      // streakable gift still being combo'd -- wait for repeatEnd
       return;
     }
 
@@ -104,7 +114,7 @@ function startTikTokConnection() {
 
     const mapping = giftMap[giftName];
     if (!mapping) {
-      console.log(`[gift] no mapping configured for "${giftName}" — add it to config/giftMap.json`);
+      console.log(`[gift] no mapping configured for "${giftName}" -- add it to config/giftMap.json`);
       return;
     }
 
@@ -132,6 +142,6 @@ function startTikTokConnection() {
 
 server.listen(PORT, () => {
   console.log(`[server] Overlay running at http://localhost:${PORT}`);
-  console.log(`[server] Add this URL as a Browser Source in OBS/Streamlabs.`);
+  console.log('[server] Add this URL as a Browser Source in OBS/Streamlabs.');
   startTikTokConnection();
 });
