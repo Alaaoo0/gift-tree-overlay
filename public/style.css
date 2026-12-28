@@ -310,3 +310,6 @@ body {
   .cards-column.left .gift-card::before { right: -37px; }
   .cards-column.right .gift-card::before { left: -37px; }
 }
+@keyframes dashFlow {
+  to { stroke-dashoffset: -190; }
+}
