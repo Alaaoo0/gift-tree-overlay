@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>معاينة بدون بث حقيقي</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  #controls {
+    position: fixed; bottom: 10px; left: 10px; z-index: 100;
+    display: flex; flex-wrap: wrap; gap: 6px; max-width: 90vw;
+  }
+  #controls button {
+    font-family: inherit; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid #f4c542; background: #2c1620; color: #ffe08a; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div id="status-badge" class="status-badge online"><span class="dot"></span><span id="status-text">معاينة محلية (بدون بث)</span></div>
+  <div id="toast-layer"></div>
+
+  <div class="room">
+    <div class="window"><div class="snow-outside"></div></div>
+    <div class="wreath"><div class="wreath-ring"></div><div class="wreath-bow"></div></div>
+    <div class="fireplace"><div class="fire"></div><div class="stocking stocking-1"></div><div class="stocking stocking-2"></div></div>
+
+    <div class="tree-wrap">
+      <div id="star" class="star hidden">★</div>
+      <div class="tree">
+        <div class="tier tier-1"></div>
+        <div class="tier tier-2"></div>
+        <div class="tier tier-3"></div>
+        <div class="tier tier-4"></div>
+        <div class="trunk"></div>
+        <div id="lights" class="lights-string hidden"></div>
+        <div id="deco-layer" class="deco-layer"></div>
+      </div>
+      <div id="presents" class="presents">
+        <div class="present present-a"></div>
+        <div class="present present-b"></div>
+      </div>
+      <div id="teddyBear" class="teddy hidden">🧸</div>
+    </div>
+    <div class="snow-inside"></div>
+  </div>
+
+  <div id="controls">
+    <button data-d="ornamentRed" data-l="وردة">🌹 وردة</button>
+    <button data-d="lights" data-l="تيك توك لايف">💡 تيك توك لايف</button>
+    <button data-d="candyCane" data-l="قلب">❤️ قلب</button>
+    <button data-d="giftBox" data-l="إشارة القلب">🤍 إشارة القلب</button>
+    <button data-d="star" data-l="نجمة">⭐ نجمة</button>
+    <button data-d="teddyBear" data-l="دبدوب">🧸 دبدوب</button>
+    <button data-d="car" data-l="سيارة">🚗 سيارة</button>
+    <button data-d="balloon" data-l="منطاد">🎈 منطاد</button>
+  </div>
+
+  <script>
+    // Minimal stand-in for the Socket.IO client used in script.js, so this
+    // page can reuse the exact same DECORATIONS logic without a server.
+    window.io = function () {
+      return { on() {}, emit() {} };
+    };
+  </script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelectorAll('#controls button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const decoration = btn.dataset.d;
+        const label = btn.dataset.l;
+        DECORATIONS[decoration](1);
+        showToast(`🎁 مشاهد تجريبي أرسل ${label} ×1`);
+      });
+    });
+  </script>
+</body>
+</html>

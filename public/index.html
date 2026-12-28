@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>شجرة هدايا تيك توك لايف</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="status-badge" class="status-badge offline">
+    <span class="dot"></span>
+    <span id="status-text">بالاتصال...</span>
+  </div>
+
+  <div id="toast-layer"></div>
+
+  <div class="room">
+    <div class="window">
+      <div class="snow-outside"></div>
+    </div>
+
+    <div class="wreath">
+      <div class="wreath-ring"></div>
+      <div class="wreath-bow"></div>
+    </div>
+
+    <div class="fireplace">
+      <div class="fire"></div>
+      <div class="stocking stocking-1"></div>
+      <div class="stocking stocking-2"></div>
+    </div>
+
+    <div class="tree-wrap">
+
+      <div id="star" class="star hidden">★</div>
+
+      <div class="tree">
+        <div class="tier tier-1"></div>
+        <div class="tier tier-2"></div>
+        <div class="tier tier-3"></div>
+        <div class="tier tier-4"></div>
+        <div class="trunk"></div>
+
+        <div id="lights" class="lights-string hidden"></div>
+
+        <div id="deco-layer" class="deco-layer"></div>
+      </div>
+
+      <div id="presents" class="presents">
+        <div class="present present-a"></div>
+        <div class="present present-b"></div>
+      </div>
+
+      <div id="teddyBear" class="teddy hidden">🧸</div>
+    </div>
+
+    <div class="snow-inside"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
