@@ -13,10 +13,28 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
-import { WebcastPushConnection } from 'tiktok-live-connector';
+import * as TikTokLive from 'tiktok-live-connector';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// v2 renamed the class to TikTokLiveConnection; v1 exposed WebcastPushConnection.
+// Pick whichever the installed version provides so the import never throws.
+const TikTokLiveConnection = TikTokLive.TikTokLiveConnection ?? TikTokLive.WebcastPushConnection;
+const WebcastEvent = TikTokLive.WebcastEvent ?? {};
+
+if (!TikTokLiveConnection) {
+  console.error('[tiktok] tiktok-live-connector did not export a connection class.');
+  process.exit(1);
+}
+
+// Event names differ slightly between versions; resolve with fallbacks.
+const EVT = {
+  GIFT: WebcastEvent.GIFT ?? 'gift',
+  ROOM_USER: WebcastEvent.ROOM_USER ?? 'roomUser',
+  DISCONNECTED: WebcastEvent.DISCONNECTED ?? 'disconnected',
+  STREAM_END: WebcastEvent.STREAM_END ?? 'streamEnd',
+};
 
 const PORT = process.env.PORT || 3000;
 const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME;
@@ -72,43 +90,53 @@ function broadcastStatus() {
 }
 
 function startTikTokConnection() {
-  // WebcastPushConnection is the legacy-compat class tiktok-live-connector
-  // v2 keeps around specifically so v1-style code (this file) keeps working
-  // with v1-style event names and payload shapes.
-  const connection = new WebcastPushConnection(TIKTOK_USERNAME, {
+  const connection = new TikTokLiveConnection(TIKTOK_USERNAME, {
     enableExtendedGiftInfo: true,
   });
 
   connection.connect()
     .then((state) => {
       liveConnected = true;
-      console.log(`[tiktok] Connected to roomId ${state.roomId} (@${TIKTOK_USERNAME})`);
+      const roomId = state?.roomId ?? state?.room_id ?? 'unknown';
+      console.log(`[tiktok] Connected to roomId ${roomId} (@${TIKTOK_USERNAME})`);
       broadcastStatus();
     })
     .catch((err) => {
-      console.error('[tiktok] Connection failed:', err.message);
+      console.error('[tiktok] Connection failed:', err?.message ?? err);
       console.log('[tiktok] Retrying in 15s...');
       setTimeout(startTikTokConnection, 15000);
     });
 
-  connection.on('roomUser', (data) => {
-    if (typeof data.viewerCount === 'number') {
-      viewerCount = data.viewerCount;
+  connection.on(EVT.ROOM_USER, (data) => {
+    const count = data?.viewerCount ?? data?.viewCount ?? data?.totalViewers;
+    if (typeof count === 'number') {
+      viewerCount = count;
       broadcastStatus();
     }
   });
 
   // repeatEnd fires once per finished gift "streak" (handles combo gifts
   // like someone sending Rose x10 as one burst instead of 10 separate events)
-  connection.on('gift', (data) => {
-    if (data.giftType === 1 && !data.repeatEnd) {
-      // streakable gift still being combo'd -- wait for repeatEnd
+  connection.on(EVT.GIFT, (data) => {
+    const giftType = data?.giftType ?? data?.gift?.type;
+    if (giftType === 1 && data?.repeatEnd === false) {
       return;
     }
 
-    const giftName = data.giftName;
-    const sender = data.nickname || data.uniqueId || 'مشاهد';
-    const repeatCount = data.repeatCount || 1;
+    const giftName =
+      data?.gift?.name ??
+      data?.giftName ??
+      data?.extendedGiftInfo?.name ??
+      'Gift';
+
+    const sender =
+      data?.user?.nickname ??
+      data?.nickname ??
+      data?.user?.uniqueId ??
+      data?.uniqueId ??
+      'مشاهد';
+
+    const repeatCount = data?.repeatCount ?? data?.repeat_count ?? 1;
 
     console.log(`[gift] ${sender} sent "${giftName}" x${repeatCount}`);
 
@@ -126,14 +154,14 @@ function startTikTokConnection() {
     });
   });
 
-  connection.on('disconnected', () => {
+  connection.on(EVT.DISCONNECTED, () => {
     liveConnected = false;
     console.log('[tiktok] Disconnected from live room. Reconnecting in 10s...');
     broadcastStatus();
     setTimeout(startTikTokConnection, 10000);
   });
 
-  connection.on('streamEnd', () => {
+  connection.on(EVT.STREAM_END, () => {
     liveConnected = false;
     console.log('[tiktok] Stream ended.');
     broadcastStatus();
