@@ -1,12 +1,18 @@
 {
-  "_instructions": "Map each key to the EXACT gift name TikTok sends (check server console logs the first time someone sends a gift — it prints the raw gift name). 'decoration' must match one of the ids handled in public/script.js: ornamentRed, lights, candyCane, giftBox, star, teddyBear, car, balloon.",
-
-  "Rose": { "decoration": "ornamentRed", "label": "وردة" },
-  "TikTok Universe": { "decoration": "lights", "label": "تيك توك لايف" },
-  "Heart": { "decoration": "candyCane", "label": "قلب" },
-  "Finger Heart": { "decoration": "giftBox", "label": "إشارة القلب" },
+  "_instructions": "اربط اسم هدية تيك توك (كما يظهر بالإنجليزي/العربي) بنوع الزينة: rose | tiktok | heart | heart_sign | star | teddy | car | balloon",
+  "Rose": { "decoration": "rose", "label": "وردة" },
+  "TikTok": { "decoration": "tiktok", "label": "تيك توك لايف" },
+  "TikTok Universe": { "decoration": "tiktok", "label": "تيك توك لايف" },
+  "Love You": { "decoration": "heart", "label": "قلب" },
+  "Heart Me": { "decoration": "heart", "label": "قلب" },
+  "Finger Heart": { "decoration": "heart_sign", "label": "إشارة القلب" },
   "Star": { "decoration": "star", "label": "نجمة" },
-  "Teddy Bear": { "decoration": "teddyBear", "label": "دبدوب" },
+  "Shining Star": { "decoration": "star", "label": "نجمة" },
+  "Teddy Bear": { "decoration": "teddy", "label": "دبدوب" },
+  "Bear": { "decoration": "teddy", "label": "دبدوب" },
   "Sports Car": { "decoration": "car", "label": "سيارة" },
-  "Hot Air Balloon": { "decoration": "balloon", "label": "منطاد" }
+  "Car": { "decoration": "car", "label": "سيارة" },
+  "Balloon": { "decoration": "balloon", "label": "منطاد" },
+  "Red Balloon": { "decoration": "balloon", "label": "منطاد" },
+  "Golden Balloon": { "decoration": "balloon", "label": "منطاد" }
 }
