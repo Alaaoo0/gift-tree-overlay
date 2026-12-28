@@ -155,18 +155,20 @@ html, body {
 
 .star {
   position: absolute;
-  top: -2%;
-  font-size: clamp(28px, 4vw, 46px);
-  color: var(--gold);
-  text-shadow: 0 0 14px var(--gold-soft), 0 0 28px var(--gold);
+  top: -5%;
+  width: clamp(34px, 5vw, 56px);
+  height: clamp(34px, 5vw, 56px);
+  background: linear-gradient(160deg, #fff6d0, var(--gold) 50%, #c98f12);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 10px var(--gold-soft)) drop-shadow(0 0 20px var(--gold));
   transition: transform 0.5s cubic-bezier(.34,1.56,.64,1), opacity 0.5s;
-  z-index: 5;
+  z-index: 8;
 }
 .star.hidden { opacity: 0; transform: scale(0) rotate(-40deg); }
 .star.show { opacity: 1; transform: scale(1) rotate(0deg); animation: starPulse 2.4s ease-in-out infinite; }
 @keyframes starPulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.35); }
+  0%, 100% { filter: drop-shadow(0 0 10px var(--gold-soft)) drop-shadow(0 0 20px var(--gold)); }
+  50% { filter: drop-shadow(0 0 16px var(--gold-soft)) drop-shadow(0 0 32px var(--gold)); }
 }
 
 .tree {
@@ -179,29 +181,67 @@ html, body {
   justify-content: flex-end;
 }
 
+/* fluffy, scalloped pine silhouette instead of a flat triangle — the
+   zig-zag clip-path reads as clustered pine tufts at any tier size */
 .tier {
   position: relative;
-  width: 0;
-  height: 0;
-  border-left: solid transparent;
-  border-right: solid transparent;
-  border-bottom-style: solid;
-  margin-bottom: -8%;
+  width: 100%;
+  clip-path: polygon(
+    50% 0%, 58% 8%, 54% 14%, 64% 20%, 60% 26%, 70% 32%, 66% 38%, 76% 44%,
+    72% 50%, 82% 56%, 78% 62%, 88% 68%, 84% 74%, 94% 82%, 90% 88%, 100% 96%,
+    100% 100%, 0% 100%, 0% 96%, 10% 88%, 6% 82%, 16% 74%, 12% 68%, 22% 62%,
+    18% 56%, 28% 50%, 24% 44%, 34% 38%, 30% 32%, 40% 26%, 36% 20%, 46% 14%, 42% 8%
+  );
+  background:
+    radial-gradient(ellipse at 30% 15%, rgba(255,255,255,0.16), transparent 45%),
+    radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1.4px) 0 0/14px 14px,
+    linear-gradient(165deg, var(--pine-light), var(--pine-mid) 55%, var(--pine-dark) 100%);
   filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35));
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1.4px);
-  background-size: 14px 14px;
 }
-.tier-1 { border-left-width: 16%; border-right-width: 16%; border-bottom-width: 24%; border-bottom-color: var(--pine-light); z-index: 4; }
-.tier-2 { border-left-width: 24%; border-right-width: 24%; border-bottom-width: 28%; border-bottom-color: var(--pine-mid); z-index: 3; }
-.tier-3 { border-left-width: 34%; border-right-width: 34%; border-bottom-width: 30%; border-bottom-color: var(--pine-mid); z-index: 2; }
-.tier-4 { border-left-width: 46%; border-right-width: 46%; border-bottom-width: 32%; border-bottom-color: var(--pine-dark); z-index: 1; }
+.tier-1 { height: 26%; margin: 0 auto -9% auto; width: 36%; z-index: 4; }
+.tier-2 { height: 28%; margin: 0 auto -10% auto; width: 54%; z-index: 3; }
+.tier-3 { height: 30%; margin: 0 auto -11% auto; width: 72%; z-index: 2; }
+.tier-4 { height: 32%; margin: 0 auto 0 auto; width: 92%; z-index: 1; }
+
+/* diagonal ribbon sash + bows, echoing the reference tree's red garland */
+.ribbon-sash {
+  position: absolute;
+  left: -8%;
+  top: 26%;
+  width: 116%;
+  height: 9%;
+  background: linear-gradient(180deg, #e2444f, var(--red) 45%, var(--red-deep));
+  border-top: 2px solid var(--gold-soft);
+  border-bottom: 2px solid var(--gold-soft);
+  transform: rotate(-16deg);
+  z-index: 6;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
+  pointer-events: none;
+}
+.ribbon-sash.lower {
+  top: 56%;
+  transform: rotate(12deg);
+}
+.bow-small {
+  position: absolute;
+  width: 11%;
+  height: 8%;
+  background: var(--red);
+  clip-path: polygon(50% 40%, 0% 0%, 20% 100%, 50% 60%, 80% 100%, 100% 0%);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+  z-index: 7;
+  pointer-events: none;
+}
+.bow-small.b1 { top: 22%; left: 36%; }
+.bow-small.b2 { top: 50%; left: 58%; }
+.bow-small.b3 { top: 72%; left: 30%; }
 
 .trunk {
   width: 8%;
   height: 7%;
   background: linear-gradient(180deg, #5c3a22, #3a230f);
   border-radius: 0 0 3px 3px;
+  z-index: 1;
 }
 
 /* string lights overlay, warm glowing dots scattered across the tree */
