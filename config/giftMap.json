@@ -1,0 +1,12 @@
+{
+  "_instructions": "Map each key to the EXACT gift name TikTok sends (check server console logs the first time someone sends a gift — it prints the raw gift name). 'decoration' must match one of the ids handled in public/script.js: ornamentRed, lights, candyCane, giftBox, star, teddyBear, car, balloon.",
+
+  "Rose": { "decoration": "ornamentRed", "label": "وردة" },
+  "TikTok Universe": { "decoration": "lights", "label": "تيك توك لايف" },
+  "Heart": { "decoration": "candyCane", "label": "قلب" },
+  "Finger Heart": { "decoration": "giftBox", "label": "إشارة القلب" },
+  "Star": { "decoration": "star", "label": "نجمة" },
+  "Teddy Bear": { "decoration": "teddyBear", "label": "دبدوب" },
+  "Sports Car": { "decoration": "car", "label": "سيارة" },
+  "Hot Air Balloon": { "decoration": "balloon", "label": "منطاد" }
+}
