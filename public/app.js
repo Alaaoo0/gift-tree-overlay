@@ -22,56 +22,66 @@ const rng = mulberry32(20261228);
 const rand = () => rng();
 
 const CX = 500, TOP_Y = 340, BOT_Y = 1495;
-const halfW = (t) => 28 + 318 * Math.pow(t, 0.92);
+const halfW = (t) => 28 + 300 * Math.pow(t, 0.92);
 const yAt = (t) => TOP_Y + (BOT_Y - TOP_Y) * t;
 
 const treeLayer = document.getElementById('treeLayer');
-const dyn = el('g', { id: 'dynamic-decor' }, treeLayer);
 const dynGifts = document.getElementById('dynamic-gifts');
 const topStar = document.getElementById('topStar');
+let dyn = null;
 
-/* ---------- الشجرة ---------- */
+/* ---------- أوراق الشجرة ---------- */
 function buildFoliage() {
   const g = el('g', {}, treeLayer);
-  const tiers = 12;
+  el('ellipse', { cx: CX, cy: BOT_Y + 4, rx: halfW(1) + 26, ry: 24, fill: '#000', opacity: 0.35 }, g);
+
+  const tiers = 13;
   for (let i = 0; i < tiers; i++) {
     const t0 = i / tiers, t1 = (i + 1) / tiers;
-    const yT = yAt(t0) - (i === 0 ? 6 : 10);
-    const yB = yAt(t1) + 26;
-    const hw = halfW(t1) + (i === tiers - 1 ? 8 : 0);
-    const segs = 8;
+    const yT = yAt(t0) - (i === 0 ? 12 : 18);
+    const yB = yAt(t1) + 22;
+    const hw = halfW(t1) + 6;
+    const segs = 9;
+
     let d = `M ${CX} ${yT} L ${CX - hw} ${yB}`;
     let rim = `M ${CX - hw} ${yB}`;
+    const tips = [];
     for (let k = 0; k < segs; k++) {
       const x0 = CX - hw + (2 * hw) * k / segs;
       const x1 = CX - hw + (2 * hw) * (k + 1) / segs;
       const xm = (x0 + x1) / 2;
-      d += ` Q ${xm} ${yB + 30} ${x1} ${yB}`;
-      rim += ` Q ${xm} ${yB + 30} ${x1} ${yB}`;
+      const droop = 22 + (k % 2) * 12;
+      d += ` Q ${xm} ${yB + droop} ${x1} ${yB}`;
+      rim += ` Q ${xm} ${yB + droop} ${x1} ${yB}`;
+      tips.push([xm, yB + droop * 0.82]);
     }
     d += ` L ${CX} ${yT} Z`;
+
+    // ظل أسفل الطبقة
+    el('path', { d, fill: '#021108', opacity: 0.55, transform: 'translate(0 15)' }, g);
+    // جسم الطبقة
     el('path', { d, fill: 'url(#foliage)' }, g);
-    el('path', { d: rim, fill: 'none', stroke: '#4fc877', 'stroke-width': 2, opacity: 0.35 }, g);
-    for (const side of [-1, 1]) {
-      for (let k = 0; k < 4; k++) {
-        const s = 0.45 + 0.18 * k + (rand() - 0.5) * 0.06;
-        if (s > 1) continue;
-        const bx = CX + side * hw * s;
-        const by = yT + (yB - yT) * s;
-        el('path', { d: `M ${bx} ${by} l ${side * 12} 8 l ${-side * 4} 8 Z`, fill: '#2f9c50', opacity: 0.75 }, g);
-      }
+    // إضاءة حافة من فوق
+    el('path', { d: `M ${CX} ${yT + 8} L ${CX - hw * 0.36} ${yB - 28}`, stroke: '#68db90', 'stroke-width': 2, opacity: 0.22, fill: 'none' }, g);
+    el('path', { d: `M ${CX} ${yT + 8} L ${CX + hw * 0.36} ${yB - 28}`, stroke: '#68db90', 'stroke-width': 2, opacity: 0.15, fill: 'none' }, g);
+    // حافة الأغصان
+    el('path', { d: rim, fill: 'none', stroke: '#57cd80', 'stroke-width': 2.2, opacity: 0.3 }, g);
+    // رؤوس الأغصان
+    for (const [tx, ty] of tips) {
+      el('path', { d: `M ${tx - 10} ${ty} L ${tx} ${ty + 11} L ${tx + 10} ${ty} Z`, fill: i % 2 ? '#2fa253' : '#256f3f', opacity: 0.55 }, g);
     }
   }
+
   // إبر الصنوبر
   const ng = el('g', { opacity: 0.85 }, treeLayer);
-  for (let i = 0; i < 340; i++) {
+  for (let i = 0; i < 380; i++) {
     const t = Math.pow(rand(), 0.8);
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.95;
     const x = CX + u * hw;
     const y = yAt(t) + (rand() - 0.5) * 40;
     const side = u >= 0 ? 1 : -1;
-    const len = 7 + rand() * 10;
+    const len = 7 + rand() * 11;
     const dx = side * len * 0.5 + (rand() - 0.5) * 8;
     const dy = len * 0.9;
     const light = rand() > 0.45;
@@ -83,24 +93,59 @@ function buildFoliage() {
       opacity: light ? 0.35 + rand() * 0.35 : 0.3 + rand() * 0.3,
     }, ng);
   }
+
+  // غبار ثلج
+  const sg = el('g', {}, treeLayer);
+  for (let i = 0; i < 46; i++) {
+    const t = 0.08 + rand() * 0.84;
+    const hw = halfW(t);
+    const u = (rand() * 2 - 1) * 0.85;
+    const x = CX + u * hw;
+    const y = yAt(t) + (rand() - 0.5) * 30;
+    el('ellipse', { cx: x, cy: y, rx: 4 + rand() * 5, ry: 2 + rand() * 2, fill: '#ffffff', opacity: 0.14 + rand() * 0.18 }, sg);
+  }
 }
 
+/* ---------- الشرائط ---------- */
 function buildRibbons() {
   const g = el('g', {}, treeLayer);
   const levels = [0.30, 0.47, 0.63, 0.78, 0.92];
-  levels.forEach((t) => {
+  levels.forEach((t, idx) => {
     const y = yAt(t) - 10;
     const hw = halfW(t) * 0.97;
     const d = `M ${CX - hw} ${y} Q ${CX - hw * 0.5} ${y - 46} ${CX} ${y - 10} T ${CX + hw} ${y - 26}`;
     el('path', { d, fill: 'none', stroke: '#f6b53b', 'stroke-width': 21, 'stroke-linecap': 'round' }, g);
     el('path', { d, fill: 'none', stroke: 'url(#ribbonRed)', 'stroke-width': 15, 'stroke-linecap': 'round' }, g);
-    el('path', { d, fill: 'none', stroke: '#ffe9b0', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 16', opacity: 0.9 }, g);
+
+    // بريق متحرك على الشريط
+    const dash = `M ${CX - hw} ${y} Q ${CX - hw * 0.5} ${y - 46} ${CX} ${y - 10} T ${CX + hw} ${y - 26}`;
+    const dashLine = el('path', { d: dash, fill: 'none', stroke: '#ffe9b0', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': '1 18', opacity: 0.9 }, g);
+    dashLine.style.animation = `dashFlow 7s linear infinite`;
+    dashLine.style.animationDelay = `${-idx * 1.1}s`;
+
+    // نقطة ضوء تجري على الشريط
+    const glowDot = el('circle', { r: 10, fill: '#ffd24a', opacity: 0.4 }, g);
+    const am = document.createElementNS(SVG_NS, 'animateMotion');
+    am.setAttribute('dur', `${6 + idx * 0.6}s`);
+    am.setAttribute('repeatCount', 'indefinite');
+    am.setAttribute('path', dash);
+    am.setAttribute('begin', `${-idx * 1.2}s`);
+    glowDot.appendChild(am);
+
+    const core = el('circle', { r: 4, fill: '#fff9d6' }, g);
+    const am2 = document.createElementNS(SVG_NS, 'animateMotion');
+    am2.setAttribute('dur', `${6 + idx * 0.6}s`);
+    am2.setAttribute('repeatCount', 'indefinite');
+    am2.setAttribute('path', dash);
+    am2.setAttribute('begin', `${-idx * 1.2}s`);
+    core.appendChild(am2);
   });
 }
 
+/* ---------- كرات وفيونكات ---------- */
 function drawBauble(parent, x, y, r, type) {
   const g = el('g', { transform: `translate(${x} ${y})` }, parent);
-  el('circle', { r: r * 1.35, fill: type === 'gold' ? '#ffd24a' : '#ff3b3b', opacity: 0.12 }, g);
+  el('circle', { r: r * 1.4, fill: type === 'gold' ? '#ffd24a' : '#ff3b3b', opacity: 0.12 }, g);
   el('circle', { r, fill: `url(#${type === 'gold' ? 'goldBall' : 'redBall'})` }, g);
   el('ellipse', {
     cx: -r * 0.32, cy: -r * 0.36, rx: r * 0.28, ry: r * 0.18,
@@ -143,10 +188,17 @@ function drawFlake(parent, x, y, s) {
   }
 }
 
+function drawPinecone(parent, x, y, s) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent);
+  el('ellipse', { rx: 9, ry: 13, fill: '#6b3d1e' }, g);
+  el('path', { d: 'M-7 -6 Q0 0 7 -6 M-8 0 Q0 7 8 0 M-6 6 Q0 12 6 6', fill: 'none', stroke: '#4a2810', 'stroke-width': 2 }, g);
+  el('ellipse', { cx: -3, cy: -5, rx: 3, ry: 5, fill: '#8a5528', opacity: 0.7 }, g);
+}
+
 function buildOrnaments() {
   const g = el('g', {}, treeLayer);
-  for (let i = 0; i < 46; i++) {
-    const t = 0.10 + rand() * 0.86;
+  for (let i = 0; i < 55; i++) {
+    const t = 0.10 + rand() * 0.84;
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.80;
     const x = CX + u * hw;
@@ -154,23 +206,23 @@ function buildOrnaments() {
     const r = 10 + rand() * 13 * (0.55 + t * 0.65);
     drawBauble(g, x, y, r, rand() > 0.5 ? 'gold' : 'red');
   }
-  for (let i = 0; i < 11; i++) {
-    const t = 0.12 + rand() * 0.8;
+  for (let i = 0; i < 14; i++) {
+    const t = 0.12 + rand() * 0.78;
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.62;
     const x = CX + u * hw;
     const y = yAt(t) + (rand() - 0.5) * 40;
     drawBow(g, x, y, 16 + rand() * 12 * (0.6 + t * 0.5), (rand() - 0.5) * 24);
   }
-  for (let i = 0; i < 6; i++) {
-    const t = 0.2 + rand() * 0.7;
+  for (let i = 0; i < 8; i++) {
+    const t = 0.2 + rand() * 0.68;
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.7;
     const x = CX + u * hw;
     const y = yAt(t) + (rand() - 0.5) * 30;
     drawCane(g, x, y, 0.75 + rand() * 0.5, -35 + rand() * 70);
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 16; i++) {
     const t = 0.14 + rand() * 0.78;
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.78;
@@ -178,30 +230,42 @@ function buildOrnaments() {
     const y = yAt(t) + (rand() - 0.5) * 30;
     drawFlake(g, x, y, 0.6 + rand() * 0.7);
   }
+  for (let i = 0; i < 12; i++) {
+    const t = 0.18 + rand() * 0.72;
+    const hw = halfW(t);
+    const u = (rand() * 2 - 1) * 0.72;
+    const x = CX + u * hw;
+    const y = yAt(t) + (rand() - 0.5) * 26;
+    drawPinecone(g, x, y, 0.75 + rand() * 0.5);
+  }
 }
 
+/* ---------- أضواء متلألئة ---------- */
 function buildLights() {
   const g = el('g', {}, treeLayer);
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 140; i++) {
     const t = Math.pow(rand(), 0.85) * 0.98 + 0.02;
     const hw = halfW(t);
     const u = (rand() * 2 - 1) * 0.93;
     const x = CX + u * hw;
     const y = yAt(t) + (rand() - 0.5) * 45;
-    const r = 2.6 + rand() * 3.6;
-    const delay = (-rand() * 4).toFixed(2);
-    const dur = (2 + rand() * 2.5).toFixed(2);
-    const style = `animation-delay:${delay}s;animation-duration:${dur}s`;
-    el('circle', { cx: x, cy: y, r: r * 3.6, fill: 'url(#lightGlow)', class: 'twinkle', style }, g);
+    const r = 2.4 + rand() * 3.4;
+    const delay = -(rand() * 4).toFixed(2);
+    const dur = (1.8 + rand() * 2.8).toFixed(2);
+    const style = `--dur:${dur}s;--delay:${delay}s`;
+    el('circle', { cx: x, cy: y, r: r * 4, fill: 'url(#lightGlow)', class: 'twinkle', style }, g);
     el('circle', { cx: x, cy: y, r: r * 0.6, fill: '#ffffff', class: 'twinkle', style }, g);
   }
 }
 
+/* ---------- بناء المشهد ---------- */
 function buildScene() {
   buildFoliage();
   buildRibbons();
   buildOrnaments();
   buildLights();
+  // مهم: طبقة الزينة الديناميكية تُضاف أخيراً حتى تظهر فوق كل طبقات الشجرة
+  dyn = el('g', { id: 'dynamic-decor' }, treeLayer);
 }
 buildScene();
 
@@ -295,11 +359,12 @@ function spawnDeco(type) {
     return;
   }
 
-  const t = 0.16 + rand() * 0.66;
+  // موقع على الشجرة (فوق كل الطبقات لأن dyn آخر عنصر)
+  const t = 0.14 + rand() * 0.60;
   const u = (rand() * 2 - 1) * 0.76;
   const x = CX + u * halfW(t) * 0.9;
   const y = yAt(t) + (rand() - 0.5) * 26;
-  const sc = (0.85 + t * 0.6) * (0.85 + rand() * 0.3);
+  const sc = (0.85 + t * 0.55) * (0.85 + rand() * 0.3);
 
   const wrap = el('g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(2)})` });
   const inner = el('g', { class: 'deco' }, wrap);
@@ -343,7 +408,6 @@ socket.on('gift', (data) => {
   spawnBurst(data.decoration, data.repeatCount);
 });
 
-/* تجربة البطاقات */
 document.querySelectorAll('.gift-card').forEach((card) => {
   card.addEventListener('click', () => spawnBurst(card.dataset.deco, 2));
 });
