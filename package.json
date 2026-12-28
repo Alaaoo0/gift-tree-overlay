@@ -1,0 +1,16 @@
+{
+  "name": "gift-tree-overlay",
+  "version": "1.0.0",
+  "description": "TikTok Live gift-triggered Christmas tree decoration overlay",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "tiktok-live-connector": "^1.2.6",
+    "dotenv": "^16.4.5"
+  }
+}
